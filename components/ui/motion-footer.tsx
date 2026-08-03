@@ -22,30 +22,26 @@ const STYLES = `
   -webkit-font-smoothing: antialiased;
 }
 
-@keyframes footer-scroll-marquee {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
+@keyframes footer-glow-pulse {
+  0%, 100% { opacity: 0.5; transform: translate(-50%, -50%) scale(1); }
+  50%      { opacity: 0.8; transform: translate(-50%, -50%) scale(1.08); }
 }
 
-@keyframes footer-heartbeat {
-  0%, 100% { transform: scale(1);   filter: drop-shadow(0 0 5px rgba(163,230,53,0.5)); }
-  15%, 45% { transform: scale(1.25); filter: drop-shadow(0 0 12px rgba(163,230,53,0.9)); }
-  30%      { transform: scale(1); }
+.footer-glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(92vw, 820px);
+  height: clamp(120px, 24vw, 260px);
+  background: radial-gradient(ellipse at center, rgba(163,230,53,0.18) 0%, rgba(163,230,53,0.05) 45%, transparent 72%);
+  filter: blur(50px);
+  pointer-events: none;
+  animation: footer-glow-pulse 6s ease-in-out infinite;
 }
 
-.animate-footer-scroll-marquee{ animation: footer-scroll-marquee 35s linear infinite; }
-.animate-footer-heartbeat     { animation: footer-heartbeat 2s cubic-bezier(0.25,1,0.5,1) infinite; }
-
-.footer-giant-bg-text {
-  font-size: 26vw;
-  line-height: 0.75;
-  font-weight: 900;
-  letter-spacing: -0.05em;
-  color: transparent;
-  -webkit-text-stroke: 1px rgba(163,230,53,0.07);
-  background: linear-gradient(180deg, rgba(163,230,53,0.1) 0%, transparent 60%);
-  -webkit-background-clip: text;
-  background-clip: text;
+@media (prefers-reduced-motion: reduce) {
+  .footer-glow { animation: none; }
 }
 
 `;
@@ -131,17 +127,24 @@ function CopyButton({ text, children, className }: { text: string; children: Rea
 
 export function CinematicFooter() {
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const dividerRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const linksRef   = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (typeof window === "undefined" || !wrapperRef.current) return;
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion) return;
+
     const ctx = gsap.context(() => {
       gsap.fromTo(
-        [headingRef.current, linksRef.current],
-        { y: 50, opacity: 0 },
-        { y: 0, opacity: 1, stagger: 0.15, ease: "power3.out", duration: 0.8,
-          scrollTrigger: { trigger: wrapperRef.current, start: "top 80%", toggleActions: "play none none none" } }
+        [dividerRef.current, headingRef.current, linksRef.current],
+        { y: 40, opacity: 0 },
+        {
+          y: 0, opacity: 1, stagger: 0.15, ease: "none",
+          scrollTrigger: { trigger: wrapperRef.current, start: "top bottom", end: "top 50%", scrub: 0.6 },
+        }
       );
     }, wrapperRef);
     return () => ctx.revert();
@@ -150,14 +153,21 @@ export function CinematicFooter() {
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: STYLES }} />
-      <div ref={wrapperRef} className="relative w-full">
-        <footer className="relative flex w-full flex-col bg-[#030303] text-white cinematic-footer-wrapper">
-          <div className="relative z-10 flex flex-col items-center py-8 md:py-14 px-4 md:px-6 w-full max-w-5xl mx-auto">
+      <div ref={wrapperRef} className="relative w-full overflow-hidden">
+        <footer className="relative flex w-full flex-col text-white cinematic-footer-wrapper">
+          <div className="relative z-10 flex flex-col items-center pt-6 pb-10 md:pt-10 md:pb-16 px-4 md:px-6 w-full max-w-5xl mx-auto">
 
-            <h2 ref={headingRef} className={`${orbitron.className} display-heading text-[11vw] sm:text-6xl md:text-5xl lg:text-8xl mb-10 md:mb-16 text-center px-4 md:px-8 w-full pb-2 md:pb-4`}>
-              <span className="md:hidden">¡Contactame!</span>
-              <span className="hidden md:inline">¿Trabajamos juntos?</span>
-            </h2>
+            <div ref={dividerRef} className="mb-8 flex w-full justify-center">
+              <div className="h-px w-32 bg-gradient-to-r from-transparent via-[#a3e635]/50 to-transparent" />
+            </div>
+
+            <div className="relative flex w-full flex-col items-center">
+              <div aria-hidden="true" className="footer-glow" />
+              <h2 ref={headingRef} className={`${orbitron.className} display-heading text-[11vw] sm:text-6xl md:text-5xl lg:text-8xl mb-10 md:mb-16 text-center px-4 md:px-8 w-full pb-2 md:pb-4`}>
+                <span className="md:hidden">¡Contactame!</span>
+                <span className="hidden md:inline">¿Trabajamos juntos?</span>
+              </h2>
+            </div>
 
             <div ref={linksRef} className="flex flex-col items-center gap-5 w-full">
               {/* Primary: WhatsApp + X */}

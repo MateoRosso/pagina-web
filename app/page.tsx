@@ -1,12 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import { Hero } from "@/components/ui/animated-hero";
 import { CinematicFooter } from "@/components/ui/motion-footer";
-import { KineticScrollGallery } from "@/components/ui/kinetic-scroll-gallery";
-import { motion } from "framer-motion";
-import { Orbitron } from "next/font/google";
-
-const orbitron = Orbitron({ subsets: ["latin"], weight: "400" });
+import { WorkGallery } from "@/components/ui/work-gallery";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
@@ -57,44 +54,21 @@ const ALL_THUMBNAILS = [...THUMBNAIL_IMAGES, ...MORE_IMAGES];
 
 
 export default function Home() {
+  const [galleryOpen, setGalleryOpen] = useState(false);
+
   return (
-    <main className="bg-[#030303]">
+    <main>
       {/* HERO */}
       <section id="inicio" className="relative h-screen overflow-hidden">
-        <Hero images={ALL_THUMBNAILS} />
-      </section>
-
-      {/* PORTFOLIO */}
-      <section id="portfolio" className="relative bg-[#030303] pt-24 pb-6">
-        <div className="text-center px-4 mb-4">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7 }}
-          >
-  
-            <h2
-              className={`${orbitron.className} display-heading whitespace-nowrap leading-none text-[clamp(1.75rem,7.2vw,7.5rem)]`}
-            >
-              Portfolio
-            </h2>
-          </motion.div>
-        </div>
-
-        <div className="flex justify-center mb-8">
-          <div className="h-px w-32 bg-gradient-to-r from-transparent via-[#a3e635]/50 to-transparent" />
-        </div>
-
-        <div className="flex flex-col items-center px-4 max-w-5xl mx-auto">
-          <KineticScrollGallery images={ALL_THUMBNAILS} />
-        </div>
+        <Hero images={ALL_THUMBNAILS} onOpenWork={() => setGalleryOpen(true)} />
       </section>
 
       {/* FOOTER */}
       <div id="contacto">
         <CinematicFooter />
       </div>
+
+      <WorkGallery open={galleryOpen} onClose={() => setGalleryOpen(false)} images={ALL_THUMBNAILS} />
     </main>
   );
 }

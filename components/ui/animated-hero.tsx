@@ -78,7 +78,7 @@ function HeroMarquee({ images, reverse }: { images: string[]; reverse?: boolean 
         {track.map((src, i) => (
           <div
             key={i}
-            className="relative h-24 w-40 flex-none overflow-hidden rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.4)] sm:h-32 sm:w-52 md:h-40 md:w-64"
+            className="relative h-16 w-28 flex-none overflow-hidden rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.4)] sm:h-20 sm:w-36 md:h-28 md:w-44"
           >
             <div
               className="absolute -inset-px bg-cover bg-center"
@@ -91,12 +91,14 @@ function HeroMarquee({ images, reverse }: { images: string[]; reverse?: boolean 
   );
 }
 
-function ScrollToButton({
+function HeroButton({
   target,
+  onClick,
   children,
   variant = "secondary",
 }: {
-  target: string;
+  target?: string;
+  onClick?: () => void;
   children: ReactNode;
   variant?: "primary" | "secondary";
 }) {
@@ -105,9 +107,12 @@ function ScrollToButton({
       ? "glass-pill-solid text-black"
       : "glass-pill text-[#a3e635]";
 
+  const handleClick =
+    onClick ?? (() => target && document.getElementById(target)?.scrollIntoView({ behavior: "smooth" }));
+
   return (
     <button
-      onClick={() => document.getElementById(target)?.scrollIntoView({ behavior: "smooth" })}
+      onClick={handleClick}
       className={`h-11 rounded-none px-8 text-xs font-semibold uppercase tracking-[0.2em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#a3e635] ${styles}`}
     >
       {children}
@@ -115,7 +120,7 @@ function ScrollToButton({
   );
 }
 
-function Hero({ images = [] }: { images?: string[] }) {
+function Hero({ images = [], onOpenWork }: { images?: string[]; onOpenWork?: () => void }) {
   const half = Math.ceil(images.length / 2);
   const rowA = images.slice(0, half);
   const rowB = images.slice(half);
@@ -140,8 +145,8 @@ function Hero({ images = [] }: { images?: string[] }) {
         transition={{ duration: 0.7, delay: 0.6 }}
         className="mt-8 flex flex-wrap items-center justify-center gap-4"
       >
-        <ScrollToButton target="portfolio" variant="primary">Ver portfolio</ScrollToButton>
-        <ScrollToButton target="contacto">Contacto</ScrollToButton>
+        <HeroButton onClick={onOpenWork} variant="primary">Más trabajos</HeroButton>
+        <HeroButton target="contacto">Contacto</HeroButton>
       </motion.div>
 
       {images.length > 0 && (
